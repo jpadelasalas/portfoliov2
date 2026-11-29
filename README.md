@@ -1,12 +1,34 @@
-# React + Vite
+# JP-OS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfolio of **John Patrick de las Alas** — full-stack developer (Laravel, React, EHR, HL7 v2), styled as a calm 90s desktop OS.
 
-Currently, two official plugins are available:
+Live: https://jpadelasalas-portfoliov2.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## Expanding the ESLint configuration
+Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · Framer Motion. No other runtime dependencies.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # optional, see below
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production build
+```
+
+## Editing content
+
+All copy, projects, career entries, skills and stats live in [`src/data/PortfolioData.js`](src/data/PortfolioData.js). Components only render that data. Project screenshots go in `public/` and are referenced by path.
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, sitemap and Open Graph image |
+| `GITHUB_TOKEN` | Optional, server-only. Enables live GitHub stats (merged PRs, yearly contributions), refreshed daily. Without it the values in `PortfolioData.js` are shown |
+| `NEXT_PUBLIC_USE_EMAILJS` + `NEXT_PUBLIC_EMAILJS_*` | Optional. `true` sends the contact form via EmailJS; otherwise it opens a `mailto:` link |
+
+## SEO
+
+Server-rendered content, metadata and Open Graph tags, generated OG image, JSON-LD (`ProfilePage`, `Person`, project list), `robots.txt`, `sitemap.xml` and a web manifest. Content stays visible with JavaScript disabled.
