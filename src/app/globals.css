@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-pixel: var(--font-pixelify), monospace;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --color-desk: #237373;
+  --color-silver: #c0c0c0;
+  --color-boot: #1c1f33;
+}
+
+/* Layered so Tailwind utilities on an element always win over these defaults. */
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    background: #237373;
+    color: #000;
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.7;
+    /* taskbar + iPhone home bar; side insets for notched landscape (viewport-fit=cover) */
+    padding: 0 env(safe-area-inset-right) calc(48px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0a246a;
+    outline-offset: 2px;
+  }
+
+  /* Body scroll lock while a modal or the boot screen is open */
+  body:has(dialog[open]),
+  body:has(.boot-screen) {
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+@layer components {
+  /* Cover painted before hydration so returning-session users never see a flash */
+  .boot-cover {
+    display: none;
+  }
+  html[data-boot] .boot-cover {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: #1c1f33;
+    /* Safety net: if JS never boots, never hide the site for good */
+    animation: cover-out 0s 6s forwards;
+  }
+
+  /* ---------- Bevel primitives ---------- */
+  .win {
+    background: #c0c0c0;
+    padding: 3px;
+    border: 2px solid;
+    border-color: #dfdfdf #404040 #404040 #dfdfdf;
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -1px #808080,
+      6px 6px 0 rgba(0, 0, 0, 0.22);
+    scroll-margin: 24px;
+  }
+
+  .sunken {
+    border: 2px solid;
+    border-color: #808080 #fff #fff #808080;
+  }
+
+  .pane {
+    background: #fff;
+    border: 2px solid;
+    border-color: #808080 #fff #fff #808080;
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 3px 3px 8px;
+    margin-bottom: 3px;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 16px;
+    line-height: 1.2;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #c0c0c0;
+    color: #000;
+    border: 2px solid;
+    border-color: #fff #404040 #404040 #fff;
+    box-shadow: inset -1px -1px #808080;
+    padding: 4px 14px;
+    font: 500 15px/1.4 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn:active,
+  .btn[aria-pressed="true"],
+  .btn[aria-expanded="true"] {
+    border-color: #404040 #fff #fff #404040;
+    box-shadow: inset 1px 1px #808080;
+  }
+  .btn[aria-pressed="true"] {
+    background: #d4d4d4;
+    font-weight: 600;
+  }
+  /* Classic dotted focus ring drawn inside the gray face: visible on any title bar or desktop */
+  .btn:focus-visible {
+    outline: 2px dotted #000;
+    outline-offset: -5px;
+  }
+
+  .btn-icon {
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    font: 700 16px/1 var(--font-mono);
+  }
+
+  .field {
+    width: 100%;
+    background: #fff;
+    color: #000;
+    border: 2px solid;
+    border-color: #808080 #fff #fff #808080;
+    box-shadow: inset 1px 1px #404040;
+    padding: 6px 8px;
+    font: 16px/1.5 var(--font-sans);
+  }
+  .field::placeholder {
+    color: #595959;
+  }
+
+  .chip {
+    display: inline-block;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #fff #404040 #404040 #fff;
+    padding: 0 8px;
+    font: 14px/1.7 var(--font-mono);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0 6px;
+    font: 12px/1.7 var(--font-mono);
+    color: #fff;
+  }
+  .tag[data-type="Personal"] {
+    background: #0a246a;
+  }
+  .tag[data-type="Professional"] {
+    background: #0f4d3a;
+  }
+
+  .cursor {
+    display: inline-block;
+    animation: blink 1.4s steps(1) infinite;
+  }
+
+  .desk-label {
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  /* Touch screens: invisible 44px tap areas, visuals unchanged.
+     Insets are measured from inside the 2px bevel border. */
+  @media (pointer: coarse) {
+    .btn {
+      position: relative;
+    }
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: -8px -4px; /* 33px button -> 45px */
+    }
+    .btn-icon::before {
+      inset: -11px -9px; /* 30x26 -> 44x44; meets the next one exactly across the 14px gap */
+    }
+  }
+}
+
+@keyframes cover-out {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .win {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
